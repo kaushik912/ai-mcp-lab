@@ -98,10 +98,25 @@ TOOL_SPECS = [pydantic_function_tool(schema, name=name) for name, (schema, _) in
 def execute_tool(name: str, raw_args: str) -> str:
     """Run one tool call. Always returns a string — errors are fed back to the LLM
     as text so it can self-correct, instead of crashing the loop."""
-    # TODO(human): look up the tool in TOOLS, parse raw_args (a JSON string) into its
-    # Pydantic schema, call the function, and return its result.
-    # Handle: unknown tool name, ValidationError (bad args), any other Exception.
-    raise NotImplementedError
+    entry = TOOLS.get(name)
+    if entry is None:
+        return f"Error: unknown tool '{name}'"
+    schema, func = entry
+
+    # Step 1: validate args. Separate try so a ValidationError raised *inside* the
+    # tool isn't mistaken for bad LLM arguments.
+    try:
+        args = schema.model_validate_json(raw_args)
+    except ValidationError as e:
+        # Compact "field: message" lines — no pydantic doc URLs, fewer tokens.
+        details = "; ".join(f"{'.'.join(map(str, err['loc'])) or 'args'}: {err['msg']}" for err in e.errors())
+        return f"Error: invalid arguments for tool '{name}': {details}"
+
+    # Step 2: run the tool.
+    try:
+        return func(args)
+    except Exception as e:
+        return f"Error: exception while executing tool '{name}': {e}"
 
 
 def run_agent(incident: str) -> str:

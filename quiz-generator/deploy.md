@@ -1,7 +1,7 @@
 # Deploy to Google Cloud Run
 
 The server holds no secrets (BYOK), so no env vars or Secret Manager are needed.
-Not tested from the dev sandbox (no GCP access); verify on your machine.
+Deployed and live on Cloud Run with these steps.
 
 ## One-time setup
 1. Create a Google Cloud project and attach a billing account (card required, even for free-tier use).

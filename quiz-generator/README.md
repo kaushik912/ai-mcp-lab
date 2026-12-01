@@ -12,4 +12,4 @@ Topic + difficulty -> 10 dynamic MCQs (CONCEPT / SCENARIO) from an LLM via OpenR
 - Topics: pick one of 6 umbrella labels (Java, Spring and JPA, Databases, System design, Web and security, DevOps and cloud) or "Other" and type your own. Each label has a hint in `static/topics.json` that is sent as `scope` to steer the model across the area's subtopics. Questions may include short code snippets ("what does this print?").
 - Favorites: tap ☆ to save a question. Saved tab = practice mode (reveal answer on tap), topic filter, Export/Import `favorites.json`. Stored in browser localStorage only (per device; browsers may evict it, so Export for backup). No server storage.
 - Deploy: `Dockerfile` for Cloud Run (reads `PORT`), steps in `deploy.md`. No env vars required.
-- Not verified here: a real model call (sandbox could not reach OpenRouter).
+- Live on Cloud Run; verified end to end with a real OpenRouter key.
