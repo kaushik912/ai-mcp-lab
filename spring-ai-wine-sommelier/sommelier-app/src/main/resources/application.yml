@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sommelier-app
+  ai:
+    model:
+      moderation: none      # built by hand in ModerationConfig so keys never cross providers
+      image: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      # Chat and embeddings go to OpenRouter.
+      base-url: https://openrouter.ai/api/v1
+      api-key: ${OPENROUTER_API_KEY:key-not-set}
+      chat:
+        model: ${OPENROUTER_MODEL:deepseek/deepseek-v4.1-flash}
+        temperature: 0.2
+      embedding:
+        model: openai/text-embedding-3-small
+    mcp:
+      client:
+        type: SYNC
+        initialized: false   # boot even if the MCP server is down
+        request-timeout: 30s
+        streamable-http:
+          connections:
+            wine:
+              url: ${WINE_MCP_URL:http://localhost:8001}
+              endpoint: /mcp
+
+app:
+  vector-store-dir: .vectorstore
+  # Falls back to the bundled 40-wine sample if the file is missing or this is blank.
+  wine-csv: ${WINE_CSV:../data/wine_reviews.csv}
+  moderation:
+    provider: openai                      # openai | llm
+    openai-api-key: ${OPENAI_API_KEY:}    # moderation only
+    openai-base-url: https://api.openai.com/v1
+    llm-model: qwen/qwen3.7-flash
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+logging:
+  level:
+    # Set to DEBUG to see prompts and replies (SimpleLoggerAdvisor). They contain user text.
+    org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor: INFO

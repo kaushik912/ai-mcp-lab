@@ -1,0 +1,31 @@
+server:
+  port: 8001
+
+spring:
+  application:
+    name: wine-mcp-server
+  ai:
+    model:
+      # Only embeddings are needed here.
+      chat: none
+      moderation: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      base-url: https://openrouter.ai/api/v1
+      api-key: ${OPENROUTER_API_KEY:key-not-set}
+      embedding:
+        model: openai/text-embedding-3-small
+    mcp:
+      server:
+        name: wine-search
+        version: 1.0.0
+        protocol: STREAMABLE   # the default is the deprecated SSE transport
+        type: SYNC
+
+app:
+  vector-store-dir: .vectorstore
+  # Falls back to the bundled 40-wine sample if the file is missing or this is blank.
+  wine-csv: ${WINE_CSV:../data/wine_reviews.csv}
