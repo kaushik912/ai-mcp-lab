@@ -1,0 +1,5 @@
+target/
+.vectorstore/
+.env
+# Third-party dataset; its repo declares no license, so keep it local.
+data/*.csv
