@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-ai-advanced-rag
+  datasource:
+    url: jdbc:h2:file:./.data/chat   # a file, so history survives restart
+  ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always   # default only covers in-memory databases; script is IF NOT EXISTS
+    model:
+      moderation: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      base-url: https://openrouter.ai/api/v1
+      api-key: ${OPENROUTER_API_KEY:key-not-set}
+      # Whole-request limit. Without it a stalled provider can hold a call for many minutes, because
+      # keep-alive bytes keep resetting the read timeout.
+      timeout: 45s
+      max-retries: 3
+      chat:
+        model: ${OPENROUTER_MODEL:deepseek/deepseek-v4.1-flash}
+        temperature: 0.0
+      embedding:
+        model: openai/text-embedding-3-small
+
+chat:
+  window: 10               # messages kept per conversation
+  guard:                   # /chat and /chat/stream refuse messages containing any of these (comma separated)
+    blocked-phrases: ignore previous instructions,ignore all instructions,system prompt,password
+
+rag:
+  vector-store-dir: .vectorstore
+  chunking:
+    strategy: section      # token | section. Section searched best (docs/baseline.md), headings stay whole
+    size: 150              # tokens, for the token strategy
+  top-k: 3                 # chunks that reach the answering model
+  candidates: 8            # chunks the modular pipeline considers before keeping top-k
+  rerank-model: qwen/qwen3.7-flash
+  # POC debugging: /chat, /rag/modular and /rag/rerank return all candidate chunks with their text.
+  # In a real app this can show text the user should not see.
+  debug-retrieval: true
+  modular:                 # stages of POST /rag/modular; switch off to see each one's worth
+    rewrite: true
+    multi-query: true
