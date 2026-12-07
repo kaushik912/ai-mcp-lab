@@ -9,8 +9,7 @@ from dotenv import load_dotenv
 
 import sys
 sys.path.append(".")
-from callback_logging import log_query_to_model, log_model_response
-import google.cloud.logging
+from callback_logging import log_query_to_model, log_model_response, cloud_logging_client
 
 # 1. Load environment variables from the agent directory's .env file
 load_dotenv()
@@ -18,9 +17,6 @@ google_cloud_project = os.getenv("GOOGLE_CLOUD_PROJECT")
 google_cloud_location = os.getenv("GOOGLE_CLOUD_LOCATION")
 google_genai_use_vertexai = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "1")
 model_name = os.getenv("MODEL")
-
-cloud_logging_client = google.cloud.logging.Client()
-cloud_logging_client.setup_logging()
 
 
 # Create an async main function
@@ -67,7 +63,8 @@ async def main():
             if event.content.parts and event.content.parts[0].text:
                 print(f'** {event.author}: {event.content.parts[0].text}')
 
-        cloud_logging_client.close()
+        if cloud_logging_client:
+            cloud_logging_client.close()
 
 
     # 6. Use this function on a new query

@@ -19,13 +19,8 @@ from google.adk.agents import SequentialAgent
 from .sub_agents.critic import critic_agent
 from .sub_agents.reviser import reviser_agent  # <--- TODO: ENABLE THIS
 
-import logging
-import google.cloud.logging
-
-logging.basicConfig()
-
-cloud_logging_client = google.cloud.logging.Client()
-cloud_logging_client.setup_logging()
+# Logging (Cloud or terminal fallback) is set up in callback_logging,
+# which the critic/reviser sub-agents import.
 
 
 llm_auditor = SequentialAgent(
