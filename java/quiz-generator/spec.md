@@ -10,7 +10,7 @@ Spring AI app: user gives a topic + difficulty, gets 10 dynamic, concept-focused
 | 3 | Difficulty | User-selectable: EASY / MEDIUM / HARD |
 | 4 | Grading | Client-side. Answers returned in the quiz response; no token, no grade endpoint (learning app, keep simple) |
 | 5 | Persistence | Server: none (stateless). Client: optional **favorites** in browser localStorage + JSON export/import (see Favorites). Firebase sync = maybe later |
-| 6 | Location | `ai-mcp-lab/quiz-generator/` (new Maven module, Java 21, Spring Boot 3.5.x, Spring AI 1.0.x) |
+| 6 | Location | `ai-mcp-lab/java/quiz-generator/` (new Maven module, Java 21, Spring Boot 3.5.x, Spring AI 1.0.x) |
 
 ## API
 - `POST /api/quiz` header `X-OpenRouter-Key: <user key>`, body `{topic, scope?, difficulty, model?}` -> `{topic, questions:[{kind,scenario?,question,options[4],correctIndex,explanation}]}`

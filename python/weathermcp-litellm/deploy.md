@@ -19,7 +19,7 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 ## Deploy
 
 ```bash
-cd ai-mcp-lab/weathermcp-litellm
+cd ai-mcp-lab/python/weathermcp-litellm
 gcloud run deploy weathermcp-litellm \
   --source . \
   --region us-central1 \
