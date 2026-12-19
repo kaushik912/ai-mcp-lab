@@ -1,4 +1,4 @@
-# Java AI Engineering Portfolio
+# AI Engineering Portfolio (Java)
 
 Spring Boot 4 · Spring AI 2 · MCP · A2A · RAG
 
@@ -12,15 +12,15 @@ Each project isolates **one idea** in a small, readable codebase. Learn a concep
 
 | If you want to see... | Go to |
 |---|---|
-| A first `ChatClient` call, memory, structured output, RAG, tools, workflows | [spring-ai-basics](spring-ai-basics/) |
-| One Spring AI concept per endpoint on a single dataset (memory, vector search, tools, RAG, guardrails, moderation, MCP) | [spring-ai-wine-sommelier](spring-ai-wine-sommelier/) ([concept.md](spring-ai-wine-sommelier/concept.md)) |
-| Making LLM output reliable: strict validation plus retry with feedback | [quiz-generator](quiz-generator/) ([concept.md](quiz-generator/concept.md)) |
-| Chunking, modular RAG, query rewriting, reranking, chat memory, streaming | [spring-ai-advanced-rag](spring-ai-advanced-rag/) |
-| The smallest complete agent: memory, RAG and an MCP tool in about 110 lines | [research-agent](research-agent/) ([concept.md](research-agent/concept.md)) |
-| Building and consuming MCP servers | [mcp-quote-server](mcp-quote-server/), [mcp-quote-client](mcp-quote-client/), [research-agent-news-tool](research-agent-news-tool/), [spring-ai-mcp-demo](spring-ai-mcp-demo/) |
-| Agent-to-agent delegation over A2A | [a2a-hello-world](a2a-hello-world/) |
-| Provider failover with a circuit breaker | [resilience-llm-failover](resilience-llm-failover/) |
-| Everything together in a realistic, secure assistant | [ecommerce-ai-assistant](ecommerce-ai-assistant/) ([concept.md](ecommerce-ai-assistant/concept.md)) |
+| A first `ChatClient` call, memory, structured output, RAG, tools, workflows | [spring-ai-basics](java/spring-ai-basics/) |
+| One Spring AI concept per endpoint on a single dataset (memory, vector search, tools, RAG, guardrails, moderation, MCP) | [spring-ai-wine-sommelier](java/spring-ai-wine-sommelier/) ([concept.md](java/spring-ai-wine-sommelier/concept.md)) |
+| Making LLM output reliable: strict validation plus retry with feedback | [quiz-generator](java/quiz-generator/) ([concept.md](java/quiz-generator/concept.md)) |
+| Chunking, modular RAG, query rewriting, reranking, chat memory, streaming | [spring-ai-advanced-rag](java/spring-ai-advanced-rag/) |
+| The smallest complete agent: memory, RAG and an MCP tool in about 110 lines | [research-agent](java/research-agent/) ([concept.md](java/research-agent/concept.md)) |
+| Building and consuming MCP servers | [mcp-quote-server](java/mcp-quote-server/), [mcp-quote-client](java/mcp-quote-client/), [research-agent-news-tool](java/research-agent-news-tool/), [spring-ai-mcp-demo](java/spring-ai-mcp-demo/) |
+| Agent-to-agent delegation over A2A | [a2a-hello-world](java/a2a-hello-world/) |
+| Provider failover with a circuit breaker | [resilience-llm-failover](java/resilience-llm-failover/) |
+| Everything together in a realistic, secure assistant | [ecommerce-ai-assistant](java/ecommerce-ai-assistant/) ([concept.md](java/ecommerce-ai-assistant/concept.md)) |
 
 ---
 
