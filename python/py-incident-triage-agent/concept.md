@@ -1,170 +1,106 @@
 # Incident Triage Agent: Concept Guide
 
-*An AI agent with no framework. About 165 lines of Python that show what every agent library does underneath: a `while` loop, a list of messages and a few functions.*
+*An AI agent with no framework: about 165 lines of Python. Read this to understand what an "agent" really is, before any library hides it from you.*
 
 ---
 
 ## 1. What does it do?
 
-You describe an outage in one sentence. The agent investigates like a junior SRE and reports a root cause.
+You describe an outage in one sentence, such as *"checkout-service is returning 500s since 14:00"*. The agent investigates the way a junior on-call engineer would and reports a likely root cause and fix.
 
-```text
-$ uv run agent.py "checkout-service is returning 500s since 14:00"
+In the sample data, it looks at the service logs, sees the database connection pool is exhausted, checks recent deployments, notices a release that shrank the pool from 20 to 5, and concludes: **roll back or restore the pool size.**
 
---- iteration 1 ---
-LLM -> get_service_logs({"service_name":"checkout-service","minutes":30})
-tool -> ERROR HikariPool-1 - Connection is not available ... WARN maximumPoolSize=5 (was 20)
---- iteration 2 ---
-LLM -> get_recent_deployments({"service_name":"checkout-service","hours":6})
-tool -> v2.14.0 deployed 13:58: DB pool size 20 -> 5
---- iteration 3 ---
-=== ROOT CAUSE ===
-Deploy v2.14.0 cut the DB connection pool from 20 to 5; the pool is exhausted. Roll back or restore 20.
-```
-
-The model **chooses which evidence to gather**, reads it, and decides when it knows enough. The code never says "first fetch logs, then deployments".
+The interesting part is what you *don't* write. There is no code saying "first read logs, then check deployments". The model decides what evidence it needs and when it has enough.
 
 ---
 
-## 2. The one idea: an agent is a loop
+## 2. The big idea: an agent is just a loop
+
+Think of a detective and an assistant.
+
+- The **LLM is the detective.** It's smart, but it sits in a locked room. It can't open a log file or call an API.
+- **Your code is the assistant.** It can fetch things, but it doesn't know what to look for.
+- They talk through notes passed under the door: the detective writes "please get me the logs for checkout-service", the assistant fetches them and slips the result back, and this repeats until the detective says "I've got it, here's the answer."
 
 ```
-        ┌───────────────────────────────────────────────┐
-        ▼                                               │
-  send messages + tool menu ──► LLM ──► wants a tool? ──yes──► run it, append result
-                                          │
-                                          no
-                                          ▼
-                                   final answer (done)
+  you ──► LLM ──► "I need the logs"  ──► your code runs the tool ──► result back to LLM ──┐
+           ▲                                                                              │
+           └──────────────────────────────────────────────────────────────────────────────┘
+           (repeat until the LLM replies with plain text instead of a request: that's the answer)
 ```
 
-Everything else is detail. Compare to a web request: the LLM is like a client that keeps asking for data until it's satisfied, and your code is the server that answers each request.
+That's the whole agent. Every framework (Spring AI, LangChain, ADK) wraps this same loop.
 
 ---
 
-## 3. Concepts used
+## 3. Concepts, in plain words
 
-| Concept | Where | Plain words |
-|---|---|---|
-| **Tool calling (function calling)** | `TOOL_SPECS`, `msg.tool_calls` | You describe functions as JSON schemas. The model replies "please call X with these arguments" instead of text. **The model never runs code; your program does.** |
-| **Stateless LLM** | `messages` list | The model remembers nothing. You resend the whole conversation each turn. |
-| **Message roles** | `system`, `user`, `assistant`, `tool` | `system` sets behaviour, `user` is the incident, `assistant` is the model's reply (including tool requests), `tool` carries a result back. |
-| **`tool_call_id`** | `messages.append({... "tool_call_id": call.id})` | Pairs each result with the request that asked for it. The API requires this. |
-| **Schema from a model class** | `pydantic_function_tool(...)` | A Pydantic class is turned into the JSON schema the LLM reads, so the schema and the validation never drift apart. |
-| **Argument validation** | `model_validate_json`, `ge/le`, `extra="forbid"` | The model's arguments are untrusted input: ranges are enforced (`minutes` 1–120) and unknown fields are rejected. |
-| **Errors as text** | `execute_tool` returns `"Error: ..."` | A bad call doesn't crash the loop. The error goes back to the model, which usually corrects itself and retries. |
-| **Iteration cap** | `MAX_ITERATIONS = 6` | A circuit breaker so a confused model can't loop (and bill) forever. |
-| **Model fallback** | `extra_body={"models": [primary, fallback]}` | An OpenRouter feature: if the first model is down or rate-limited, it tries the next one. |
-| **OpenAI-compatible endpoint** | `base_url="https://openrouter.ai/api/v1"` | The OpenAI SDK speaks a common protocol, so switching providers is a URL and key change. |
-| **Mock tools** | `get_service_logs`, `get_recent_deployments` | Deterministic fake data, so the demo is repeatable and needs no real infrastructure. |
+**Tool calling.** The model can't run code. Instead you give it a *menu* of functions, each described by name, purpose and parameters. When it wants one, it replies with a structured request ("call `get_service_logs` with service=checkout-service, minutes=30") instead of normal text. Your program does the actual work. Remember this: the model only ever *asks*.
 
----
+**The model has no memory.** Each call starts from a blank slate. To make it feel like a conversation, your code keeps a running list of everything said so far (the instructions, the incident, the model's requests, the tool results) and sends the whole list every time. That list *is* the agent's memory.
 
-## 4. The code in pseudo code
+**Roles in that list.** Messages are labelled by who said them: the *system* sets the persona and rules, the *user* describes the incident, the *assistant* is the model (including its tool requests), and *tool* carries results back. Each tool result is stamped with the id of the request it answers, so the model can match answers to questions.
 
-### 4.1 Setup
+**Tool inputs are untrusted.** The model writes the arguments, and models make mistakes: wrong types, out-of-range values, made-up fields. So each tool declares its inputs as a typed schema with limits (for example, look-back minutes must be 1–120), and unknown fields are rejected. That one definition does two jobs: it's what the model reads to know how to call the tool, and it's what your code enforces.
 
-```text
-client = OpenAI(baseUrl = OpenRouter, apiKey = env.OPENROUTER_API_KEY)    # missing key = fail at startup
+**Errors are just more information.** If the model asks for a tool that doesn't exist, or passes bad arguments, the program doesn't crash. It sends the error back as text ("minutes: must be at most 120"), and the model usually fixes its next request. Short, specific messages work best because they're cheap and actionable.
 
-tools = {
-   "get_service_logs":       (GetServiceLogsInput,        function),
-   "get_recent_deployments": (GetRecentDeploymentsInput,  function),
-}
-toolSpecs = [ jsonSchemaFrom(model) for each tool ]      # what the LLM is shown as its "menu"
-```
+**Know who is at fault.** Bad arguments from the model are reported as "your input was invalid". A crash inside the tool itself is a different problem and is reported differently. Mixing them up would send the model chasing a mistake it didn't make.
 
-### 4.2 The loop (`run_agent`)
+**A hard stop.** The loop is capped at 6 rounds. Without a cap, a confused model could keep calling tools forever, burning time and money.
 
-```text
-function runAgent(incident):
-    messages = [ system("You are an SRE triage agent. Use tools to gather evidence, then give root cause + fix"),
-                 user(incident) ]
+**A backup model.** Through OpenRouter, a list of models can be given: if the first is down or rate-limited, the next one answers. Your code doesn't have to handle that.
 
-    for i in 1..MAX_ITERATIONS:
-        reply = llm(model = primary (fallback = secondary), messages, tools = toolSpecs)
+**Swappable providers.** OpenRouter speaks the same protocol as OpenAI, so the standard OpenAI library works by changing only the URL and key.
 
-        if reply has no tool_calls:
-            return reply.text                         # the answer
-
-        messages.add(reply)                           # must echo the assistant's request into history
-        for each call in reply.tool_calls:
-            result = executeTool(call.name, call.arguments)
-            messages.add( toolMessage(call.id, result) )
-
-    return "Gave up after N iterations"
-```
-
-### 4.3 Running one tool safely (`execute_tool`)
-
-```text
-function executeTool(name, rawJsonArgs):
-    entry = tools[name]
-    if not found:  return "Error: unknown tool"            # model hallucinated a tool name
-
-    try   args = validate(rawJsonArgs, entry.schema)       # step 1: is the MODEL's input valid?
-    catch ValidationError e:
-          return "Error: invalid arguments: field: message; ..."     # short, token-cheap, fixable
-
-    try   return entry.function(args)                      # step 2: run the real function
-    catch Exception e:
-          return "Error: exception while executing tool: " + e
-```
-
-Two separate `try` blocks on purpose. A validation failure *inside* a tool is a bug in the tool, not a mistake by the model, and shouldn't be reported as "your arguments were bad".
+**Fake tools on purpose.** The log and deployment tools return fixed data. That keeps the demo repeatable and free of real infrastructure, and it shows that the agent logic doesn't care whether a tool is real. Replace the stub with a real log search and the loop stays identical.
 
 ---
 
-## 5. Why the design choices matter
+## 4. Why this small design is worth studying
 
-- **Everything returns a string.** Tool results, errors and "unknown tool" are all just text for the model to read. One uniform path keeps the loop trivial.
-- **Self-correction through error messages.** Telling the model *what* was wrong ("minutes: must be ≤ 120") lets it fix the call next iteration. Compact `field: message` lines save tokens.
-- **Validate at the boundary.** The tool functions receive a typed, range-checked object, so they stay simple and trustworthy.
-- **Hard limits.** The iteration cap bounds cost and latency; `ge/le` bounds each tool's workload.
-- **The loop is the product.** Frameworks such as Spring AI's `ChatClient`, LangChain or ADK hide this exact loop. Knowing it makes their behaviour (and bugs) understandable.
+- **It shows where the intelligence is.** Choosing which tool to use and when to stop is the model's job. Validating, executing and limiting are yours.
+- **It makes frameworks less magical.** When Spring AI runs a `@Tool` method, or an agent library "plans", this loop is what's happening underneath.
+- **Safety lives in ordinary code.** Input limits, the iteration cap and error handling are plain, testable logic and don't depend on the model behaving.
+- **Everything is visible.** The program prints each round (which tool was requested, what came back), so you can watch the reasoning unfold.
 
 ---
 
-## 6. Java ↔ Python map
+## 5. Python ↔ Java map
 
 | Python here | Java / Spring equivalent |
 |---|---|
-| `pydantic.BaseModel` | record + Bean Validation |
-| `Field(ge=1, le=120)` | `@Min` / `@Max` |
-| `extra="forbid"` | reject unknown JSON properties |
-| `TOOLS` dict (name → schema, function) | bean lookup by name / tool registry |
-| `pydantic_function_tool` | springdoc generating a schema from a DTO |
-| `load_dotenv()` | Spring reading `application.properties` |
-| the `while` loop | what Spring AI's tool-calling loop does for `@Tool` methods |
-| `if __name__ == "__main__":` | `public static void main` |
-| `MAX_ITERATIONS` | Spring AI `maxTotalToolCalls`-style caps |
+| Pydantic model | record + Bean Validation |
+| Field limits (`ge`, `le`) | `@Min` / `@Max` |
+| Reject unknown fields | strict JSON deserialisation |
+| Tool dictionary (name → schema, function) | tool registry / bean lookup by name |
+| Schema generated from the model class | springdoc generating a schema from a DTO |
+| The loop | Spring AI's tool-calling loop around `@Tool` methods |
+| Iteration cap | a cap on total tool calls |
 
-This is the same concept as the `@Tool` + `ChatClient` projects in the Java folder, with the framework removed.
+The Java projects in this repo do the same thing with the framework doing the looping for you.
 
 ---
 
-## 7. Run it
+## 6. Run it
 
 ```bash
 cd python/py-incident-triage-agent
-cp .env.example .env              # put your OPENROUTER_API_KEY in it
+cp .env.example .env              # add your OPENROUTER_API_KEY
 uv sync
 uv run agent.py "checkout-service is returning 500s since 14:00"
 ```
 
-Requires Python 3.12+, with `openai`, `pydantic` and `python-dotenv`. The printed trace shows each iteration, the tool the model asked for, and what the tool returned, so the loop is visible as it runs.
+Needs Python 3.12+. The output prints each round, then the final root cause.
 
-## 8. Read the code in this order
+## 7. Where to look in the code
 
-1. `run_agent`: the loop (about 25 lines)
-2. `execute_tool`: validate, then run, errors as text
-3. The two input models and mock tools
-4. `TOOLS` / `TOOL_SPECS`: how a function becomes something the model can request
+Start with `run_agent` (the loop), then `execute_tool` (validate, run, report errors), then the two tool input models and mock tools, and finally the tool registry that turns functions into the menu the model sees.
 
-## 9. Try it yourself
+## 8. Try it yourself
 
-- Run it with a different service name (`payments-service`) and watch the tools return "No errors found". How does the final answer change?
-- Add a third tool, for example `get_service_metrics(service_name, metric)`, with its own input model and a mock result. Does the model use it unprompted?
-- Lower `MAX_ITERATIONS` to 1 and read the "Gave up" message.
-- Make a tool's range stricter (`le=10`) and see how the model reacts to the validation error text.
-- Print `messages` at the end: it's the entire "memory" of the agent.
+- Ask about a service other than `checkout-service`. The tools find nothing: how does the answer change?
+- Add a third tool, such as metrics, and see whether the model uses it without being told to.
+- Lower the iteration cap to 1 and read the "gave up" result.
+- Tighten a tool's limit and watch how the model reacts to the error message.
+- Print the full message list at the end: that's everything the agent "knows".
