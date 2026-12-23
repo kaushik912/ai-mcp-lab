@@ -37,11 +37,11 @@ GET  /agent/ask?question=...&sessionId=...
 
 ```bash
 # terminal 1 — start the MCP tool server first
-cd ../research-agent-news-tool
+cd java/research-agent/server
 mvn spring-boot:run
 
 # terminal 2 — start this app
-cd research-agent
+cd java/research-agent/client
 export OPENROUTER_API_KEY=...
 mvn spring-boot:run
 ```

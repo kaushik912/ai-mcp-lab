@@ -2,8 +2,8 @@
 
 A minimal, end-to-end **Model Context Protocol (MCP)** playground built with Spring Boot 4.1 + Spring AI 2.0.
 
-- **`mcp-quote-server/`** — an MCP **server** that exposes a `randomQuote` tool (and a plain REST endpoint).
-- **`mcp-quote-client/`** (this project) — an MCP **host**: it owns the LLMs (Ollama + Anthropic + OpenRouter), connects to the server, discovers its tools, and lets the model decide when to call them.
+- **[`../server/`](../server/)** (`mcp-quote-server`) — an MCP **server** that exposes a `randomQuote` tool (and a plain REST endpoint).
+- **`mcp-quote-client`** (this folder) — an MCP **host**: it owns the LLMs (Ollama + Anthropic + OpenRouter), connects to the server, discovers its tools, and lets the model decide when to call them.
 
 ---
 

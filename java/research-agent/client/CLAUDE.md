@@ -1,12 +1,12 @@
 # research-agent
-OpenRouter research agent: ChatClient + MCP tool calling + RAG (in-memory SimpleVectorStore) + per-session memory. MCP client of sibling `research-agent-news-tool`.
+OpenRouter research agent: ChatClient + MCP tool calling + RAG (in-memory SimpleVectorStore) + per-session memory. MCP client of sibling `../server` (news tool).
 
 ## Stack
 Java 17, Spring Boot 4.1.0, Spring AI 2.0.0 (mcp-client-webflux, openai starter, vector-store, vector-store-advisor), Maven.
 
 ## Commands
 - Maven wrapper: `./mvnw spring-boot:run`; `./mvnw test`
-- Start `../research-agent-news-tool` (:8090) FIRST, else boot fails
+- Start `../server` (:8090) FIRST, else boot fails
 - Port 8080. `POST /agent/knowledge` (JSON array of strings, seeds RAG); `GET /agent/ask?question=&sessionId=`
 
 ## Config

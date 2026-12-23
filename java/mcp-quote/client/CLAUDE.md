@@ -6,7 +6,7 @@ Java 17, Spring Boot 4.1.0, Spring AI 2.0.0 (mcp-client-webflux, ollama, anthrop
 
 ## Commands
 - `./mvnw spring-boot:run` ; `./mvnw test`
-- Start `../mcp-quote-server` (:8080) FIRST, else startup fails (even /chat/ollama)
+- Start `../server` (:8080) FIRST, else startup fails (even /chat/ollama)
 - Port 8081
 
 ## Endpoints

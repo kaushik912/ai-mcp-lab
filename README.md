@@ -21,10 +21,10 @@ Java and Python together. See [agent-building](agent-building/README.md).
 | [spring-ai-advanced-rag](java/spring-ai-advanced-rag/) | Chunking, modular RAG, reranking, memory and streaming, with retrieval evals |
 | [spring-ai-wine-sommelier](java/spring-ai-wine-sommelier/) | Spring AI concepts on a wine review dataset, with an MCP server |
 | [spring-ai-mcp-demo](java/spring-ai-mcp-demo/) | Multi-service MCP system: person and account services plus a client |
-| [research-agent](java/research-agent/) | Agent with MCP tool calling, RAG and session memory |
-| [research-agent-news-tool](java/research-agent-news-tool/) | MCP server exposing news search, used by `research-agent` |
-| [mcp-quote-server](java/mcp-quote-server/) | MCP server exposing a random quote tool |
-| [mcp-quote-client](java/mcp-quote-client/) | MCP client that lets an LLM call the quote server |
+| [research-agent/client](java/research-agent/client/) | Agent with MCP tool calling, RAG and session memory |
+| [research-agent/server](java/research-agent/server/) | MCP server exposing news search, used by the agent |
+| [mcp-quote/server](java/mcp-quote/server/) | MCP server exposing a random quote tool |
+| [mcp-quote/client](java/mcp-quote/client/) | MCP client that lets an LLM call the quote server |
 | [resilience-llm-failover](java/resilience-llm-failover/) | Failover from Gemini to OpenRouter with a circuit breaker |
 | [quiz-generator](java/quiz-generator/) | Generates validated multiple-choice quizzes from a topic |
 

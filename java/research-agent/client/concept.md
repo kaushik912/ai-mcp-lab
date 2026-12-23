@@ -42,7 +42,7 @@ The interesting part: **you never write the "if" that chooses between them.** Fo
 - **research-agent-news-tool** is a tiny separate MCP server with a single tool, `searchNews`. It has no AI inside, just a hardcoded headline list. Swap it for a real news API and the agent doesn't change.
 - **OpenRouter** serves both chat (`deepseek/deepseek-v4.1-flash`) and embeddings (`openai/text-embedding-3-small`) through one key and an OpenAI-compatible endpoint.
 
-**Files:** [`AgentConfig.java`](src/main/java/com/example/researchagent/AgentConfig.java), [`ResearchAgentController.java`](src/main/java/com/example/researchagent/ResearchAgentController.java), [`application.properties`](src/main/resources/application.properties), [`NewsSearchTools.java`](../research-agent-news-tool/src/main/java/com/example/newssearchtool/NewsSearchTools.java)
+**Files:** [`AgentConfig.java`](src/main/java/com/example/researchagent/AgentConfig.java), [`ResearchAgentController.java`](src/main/java/com/example/researchagent/ResearchAgentController.java), [`application.properties`](src/main/resources/application.properties), [`NewsSearchTools.java`](../server/src/main/java/com/example/newssearchtool/NewsSearchTools.java)
 
 ---
 
@@ -72,7 +72,7 @@ The interesting part: **you never write the "if" that chooses between them.** Fo
 
 **MCP (Model Context Protocol).** A standard way for a separate service to publish tools. The agent doesn't hardcode `searchNews`: at startup it asks the news server what it offers and learns the tool and its description. The description is what the model reads to decide when the tool is relevant.
 
-**Files:** [`application.properties`](src/main/resources/application.properties), [`AgentConfig.java`](src/main/java/com/example/researchagent/AgentConfig.java), [`NewsSearchTools.java`](../research-agent-news-tool/src/main/java/com/example/newssearchtool/NewsSearchTools.java)
+**Files:** [`application.properties`](src/main/resources/application.properties), [`AgentConfig.java`](src/main/java/com/example/researchagent/AgentConfig.java), [`NewsSearchTools.java`](../server/src/main/java/com/example/newssearchtool/NewsSearchTools.java)
 
 **Advisors versus tools.** This is the most useful distinction in the project:
 - Advisors run **every time**: memory and RAG are applied to every question whether or not they help.
@@ -115,7 +115,7 @@ One endpoint, three behaviours, chosen by the model and the data rather than by 
 
 This project is deliberately minimal. The sibling guides show what gets added as an agent matures: `spring-ai-wine-sommelier` (guardrails, similarity thresholds, graceful MCP failure, mocked-model tests) and `ecommerce-ai-assistant` (server-side identity, deterministic decisions, tracing).
 
-**Files:** [`spring-ai-wine-sommelier/concept.md`](../spring-ai-wine-sommelier/concept.md), [`ecommerce-ai-assistant/concept.md`](../ecommerce-ai-assistant/concept.md)
+**Files:** [`spring-ai-wine-sommelier/concept.md`](../../spring-ai-wine-sommelier/concept.md), [`ecommerce-ai-assistant/concept.md`](../../ecommerce-ai-assistant/concept.md)
 
 ---
 
@@ -123,10 +123,10 @@ This project is deliberately minimal. The sibling guides show what gets added as
 
 ```bash
 # terminal 1: the MCP tool server, port 8090 (start FIRST)
-cd java/research-agent-news-tool && ./mvnw spring-boot:run
+cd java/research-agent/server && ./mvnw spring-boot:run
 
 # terminal 2: the agent, port 8080
-cd java/research-agent
+cd java/research-agent/client
 export OPENROUTER_API_KEY=sk-or-...
 ./mvnw spring-boot:run
 ```

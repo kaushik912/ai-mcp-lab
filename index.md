@@ -16,8 +16,8 @@ Each project isolates **one idea** in a small, readable codebase. Learn a concep
 | One Spring AI concept per endpoint on a single dataset (memory, vector search, tools, RAG, guardrails, moderation, MCP) | [spring-ai-wine-sommelier](java/spring-ai-wine-sommelier/) ([concept.md](java/spring-ai-wine-sommelier/concept.md)) |
 | Making LLM output reliable: strict validation plus retry with feedback | [quiz-generator](java/quiz-generator/) ([concept.md](java/quiz-generator/concept.md)) |
 | Chunking, modular RAG, query rewriting, reranking, chat memory, streaming | [spring-ai-advanced-rag](java/spring-ai-advanced-rag/) |
-| The smallest complete agent: memory, RAG and an MCP tool in about 110 lines | [research-agent](java/research-agent/) ([concept.md](java/research-agent/concept.md)) |
-| Building and consuming MCP servers | [mcp-quote-server](java/mcp-quote-server/), [mcp-quote-client](java/mcp-quote-client/), [research-agent-news-tool](java/research-agent-news-tool/), [spring-ai-mcp-demo](java/spring-ai-mcp-demo/) |
+| The smallest complete agent: memory, RAG and an MCP tool in about 110 lines | [research-agent](java/research-agent/) ([concept.md](java/research-agent/client/concept.md)) |
+| Building and consuming MCP servers | [mcp-quote](java/mcp-quote/) (server and client), [research-agent/server](java/research-agent/server/), [spring-ai-mcp-demo](java/spring-ai-mcp-demo/) |
 | Agent-to-agent delegation over A2A, and local sub-agents | [agent-building](agent-building/) |
 | Provider failover with a circuit breaker | [resilience-llm-failover](java/resilience-llm-failover/) |
 | Everything together in a realistic, secure assistant | [ecommerce-ai-assistant](java/ecommerce-ai-assistant/) ([concept.md](java/ecommerce-ai-assistant/concept.md)) |
@@ -55,11 +55,11 @@ Topic and difficulty in, 10 validated multiple-choice questions out.
 Ingest and chunking, naive RAG, modular RAG (query rewriting and multi-query expansion), LLM reranking, chat memory, streaming, and a chat guard, on a benefits-handbook corpus.
 **Highlights:** a recorded baseline with retrieval metrics (hit@k), so each technique is judged by numbers.
 
-### research-agent (+ research-agent-news-tool): the smallest real agent
+### research-agent (client + news server): the smallest real agent
 About 110 lines wire a `ChatClient` with a memory advisor, a RAG advisor and tools discovered at runtime from a separate MCP server.
 **Highlights:** the model decides whether to answer from memory, documents or a tool; swapping the news source requires no change to the agent.
 
-### MCP trio: mcp-quote-server, mcp-quote-client, spring-ai-mcp-demo
+### MCP projects: mcp-quote, spring-ai-mcp-demo
 A minimal MCP server and an LLM-driven client ("MCP is USB for tools": the model chooses tools from their descriptions), plus a multi-service system with person and account services and a client.
 
 ### agent-building: agents that delegate
