@@ -10,7 +10,7 @@ A tiny Spring Boot service that **publishes one tool, `searchNews`**, so that an
 
 It contains **no LLM, no API key and no database.** Its headlines are a hardcoded list. That's deliberate: this project exists to show what an MCP *server* looks like, and nothing else gets in the way.
 
-Its companion is [`research-agent`](../research-agent/), the MCP *client* that discovers this tool and lets a model decide when to call it.
+Its companion is [`research-agent`](../client/), the MCP *client* that discovers this tool and lets a model decide when to call it.
 
 **Files:** [`README.md`](README.md), [`NewsSearchTools.java`](src/main/java/com/example/newssearchtool/NewsSearchTools.java), [`NewsSearchService.java`](src/main/java/com/example/newssearchtool/NewsSearchService.java)
 
@@ -34,7 +34,7 @@ Think of a restaurant.
 
 Because the menu is a standard, the agent never has to know this service exists at compile time. It asks at startup and learns the tool name, its purpose and its parameters.
 
-**Files:** [`NewsSearchTools.java`](src/main/java/com/example/newssearchtool/NewsSearchTools.java), [`AgentConfig.java`](../research-agent/src/main/java/com/example/researchagent/AgentConfig.java)
+**Files:** [`NewsSearchTools.java`](src/main/java/com/example/newssearchtool/NewsSearchTools.java), [`AgentConfig.java`](../client/src/main/java/com/example/researchagent/AgentConfig.java)
 
 ---
 
@@ -96,14 +96,14 @@ Because the menu is a standard, the agent never has to know this service exists 
 
 The agent must be started *after* this server, because it connects to it during boot.
 
-**Files:** [`AgentConfig.java`](../research-agent/src/main/java/com/example/researchagent/AgentConfig.java), [`application.properties`](../research-agent/src/main/resources/application.properties), [`NewsSearchService.java`](src/main/java/com/example/newssearchtool/NewsSearchService.java)
+**Files:** [`AgentConfig.java`](../client/src/main/java/com/example/researchagent/AgentConfig.java), [`application.properties`](../client/src/main/resources/application.properties), [`NewsSearchService.java`](src/main/java/com/example/newssearchtool/NewsSearchService.java)
 
 ---
 
 ## 6. Run it
 
 ```bash
-cd java/research-agent-news-tool
+cd java/research-agent/server
 ./mvnw spring-boot:run          # port 8090, no API key needed
 ```
 
