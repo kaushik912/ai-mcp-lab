@@ -8,6 +8,7 @@ import asyncio
 
 from dotenv import load_dotenv
 from google.adk.agents import Agent
+from google.adk.models.lite_llm import LiteLlm
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai.types import Content, Part
@@ -19,7 +20,7 @@ USER_ID = "student_1"
 SESSION_ID = "session_001"
 
 agent = Agent(
-    model="gemini-3.5-flash",
+    model=LiteLlm(model="openrouter/deepseek/deepseek-v4.1-flash"),
     name="math_tutor",
     instruction="""You are a patient math tutor.
     Guide students through problems step-by-step.

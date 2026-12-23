@@ -26,6 +26,16 @@ Before you begin, ensure you have:
 - **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
 
 
+## Build and run with uv
+
+The model runs on OpenRouter through LiteLLM, so set `OPENROUTER_API_KEY`.
+
+```bash
+cd agent-building/adk-labs/text-summarizer
+uv sync
+uv run adk web .     # pick "app"
+```
+
 ## Quick Start
 
 Install `agents-cli` and its skills if not already installed:

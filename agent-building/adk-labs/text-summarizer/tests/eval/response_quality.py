@@ -1,33 +1,15 @@
 """Local LLM-as-judge for `custom_response_quality` (see eval_config.yaml)."""
 
-import threading
-
-from google import genai
-from google.genai import types
+import litellm
 from pydantic import BaseModel
 
-_local = threading.local()
+# OpenRouter via LiteLLM; needs OPENROUTER_API_KEY.
+_JUDGE_MODEL = "openrouter/deepseek/deepseek-v4.1-flash"
 
 
 class _Verdict(BaseModel):
     score: int  # 1-5
     explanation: str
-
-
-def _client() -> genai.Client:
-    """One client per grading thread.
-
-    The eval SDK grades cases on its own thread pool; this initialization runs once
-    per thread. Avoids creating a new client for each eval case, which would re-do
-    ADC and the TLS handshake every time. Each thread gets its own client, because
-    google-auth freezes the SSL context after the first connection when a client
-    certificate is present.
-    """
-    client = getattr(_local, "client", None)
-    if client is None:
-        # AI Studio (GEMINI_API_KEY) or Gemini platform (ADC).
-        client = _local.client = genai.Client()
-    return client
 
 
 def evaluate(instance):
@@ -50,16 +32,16 @@ def evaluate(instance):
         prompt += f"Expected Answer (ground truth): {reference}\n"
     prompt += f"Full Agent Trace: {instance.get('agent_data', '')}\n"
 
-    response = _client().models.generate_content(
-        model="gemini-3.8-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0,  # deterministic grading
-            response_mime_type="application/json",
-            response_schema=_Verdict,  # guaranteed schema-valid JSON
-        ),
+    response = litellm.completion(
+        model=_JUDGE_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0,  # deterministic grading
+        response_format=_Verdict,
+        num_retries=3,
     )
-    verdict = response.parsed
-    if verdict is None:  # model returned nothing usable
-        return {"score": 0, "explanation": response.text or ""}
+    text = response.choices[0].message.content or ""
+    try:
+        verdict = _Verdict.model_validate_json(text)
+    except ValueError:  # model returned nothing usable
+        return {"score": 0, "explanation": text}
     return {"score": max(1, min(5, verdict.score)), "explanation": verdict.explanation}
