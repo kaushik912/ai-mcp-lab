@@ -2,6 +2,16 @@
 
 Hands-on projects for learning AI agents, MCP, A2A and RAG, one concept at a time. Each folder is self-contained.
 
+## Agent building (ADK, A2A)
+
+Java and Python together. See [agent-building](agent-building/README.md).
+
+| Project | What it does |
+|---|---|
+| [a2a](agent-building/a2a/) | Joke and quote agents over A2A: one client, three servers |
+| [local-agent](agent-building/local-agent/) | The same demo with Java ADK local sub-agents |
+| [adk-labs](agent-building/adk-labs/) | Google ADK experiments in Python |
+
 ## Java (Spring Boot, Spring AI)
 
 | Project | What it does |
@@ -15,7 +25,6 @@ Hands-on projects for learning AI agents, MCP, A2A and RAG, one concept at a tim
 | [research-agent-news-tool](java/research-agent-news-tool/) | MCP server exposing news search, used by `research-agent` |
 | [mcp-quote-server](java/mcp-quote-server/) | MCP server exposing a random quote tool |
 | [mcp-quote-client](java/mcp-quote-client/) | MCP client that lets an LLM call the quote server |
-| [a2a-hello-world](java/a2a-hello-world/) | Orchestrator delegating to two agents over A2A |
 | [resilience-llm-failover](java/resilience-llm-failover/) | Failover from Gemini to OpenRouter with a circuit breaker |
 | [quiz-generator](java/quiz-generator/) | Generates validated multiple-choice quizzes from a topic |
 
@@ -23,7 +32,6 @@ Hands-on projects for learning AI agents, MCP, A2A and RAG, one concept at a tim
 
 | Project | What it does |
 |---|---|
-| [adk-workspace](python/adk-workspace/) | Google ADK experiments, including multi-agent examples |
 | [langchain-learning-lab](python/langchain-learning-lab/) | Runnable LangChain and LangGraph course examples |
 | [langgraph_useful](python/langgraph_useful/) | LangGraph lesson notes |
 | [openapi-mcp](python/openapi-mcp/) | MCP server that turns an OpenAPI spec into agent tools |

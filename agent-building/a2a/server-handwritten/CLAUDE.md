@@ -1,4 +1,4 @@
-# a2a-hello-world
+# server-handwritten
 A2A (Agent2Agent) hello-world: LLM-routed orchestrator delegates to joke/quote agents via JSON-RPC 2.0 `message/send`. No A2A SDK, Map-based helpers.
 
 ## Stack

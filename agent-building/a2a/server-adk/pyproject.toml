@@ -1,0 +1,11 @@
+[project]
+name = "a2a-server"
+version = "0.1.0"
+description = "Joke and quote agents exposed over A2A with Google ADK"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-adk>=1.0",
+    "a2a-sdk[http-server]>=0.3.4,<0.4",
+    "litellm",
+    "uvicorn",
+]

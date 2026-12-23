@@ -13,7 +13,7 @@ Model: `openrouter/deepseek/deepseek-v4.1-flash` via LiteLLM. Key from `OPENROUT
 ## Run
 
 ```bash
-cd adk-workspace/home_cooking
+cd agent-building/adk-labs/home_cooking
 uv venv && uv pip install -r requirements.txt
 uv run adk web     # pick "kitchen_host" in the UI
 ```
