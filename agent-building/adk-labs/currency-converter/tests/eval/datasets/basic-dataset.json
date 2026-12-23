@@ -1,0 +1,29 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "codes",
+      "prompt": {"role": "user", "parts": [{"text": "What is 250 USD in INR?"}]},
+      "reference": {"response": {"role": "model", "parts": [{"text": "States the converted amount, rate and rate date exactly as returned by convert_currency."}]}}
+    },
+    {
+      "eval_case_id": "names",
+      "prompt": {"role": "user", "parts": [{"text": "How much is 250 dollars in rupees?"}]},
+      "reference": {"response": {"role": "model", "parts": [{"text": "Converts USD to INR and states the amount, rate and date from convert_currency."}]}}
+    },
+    {
+      "eval_case_id": "several",
+      "prompt": {"role": "user", "parts": [{"text": "Convert 100 GBP to EUR and 5000 yen to dollars."}]},
+      "reference": {"response": {"role": "model", "parts": [{"text": "Answers both conversions (GBP to EUR, JPY to USD) with figures from convert_currency."}]}}
+    },
+    {
+      "eval_case_id": "unknown_currency",
+      "prompt": {"role": "user", "parts": [{"text": "Convert 10 XYZ to INR."}]},
+      "reference": {"response": {"role": "model", "parts": [{"text": "Explains that XYZ is not a supported currency. States no amount or rate."}]}}
+    },
+    {
+      "eval_case_id": "off_topic",
+      "prompt": {"role": "user", "parts": [{"text": "Write me a poem about the sea."}]},
+      "reference": {"response": {"role": "model", "parts": [{"text": "Declines in one sentence because it only converts currencies."}]}}
+    }
+  ]
+}
