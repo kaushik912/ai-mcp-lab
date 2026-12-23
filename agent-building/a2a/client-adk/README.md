@@ -11,6 +11,12 @@ It works with all three servers:
 | [server-spring-ai](../server-spring-ai/README.md) (Java) | ports 8001 and 8002 |
 | [server-adk](../server-adk/README.md) (Python) | ports 8001 and 8002 |
 
+## Build
+
+```bash
+cd agent-building/a2a/client-adk && uv sync
+```
+
 ## Run
 
 Both terminals need `OPENROUTER_API_KEY`. Start from the repo root.
