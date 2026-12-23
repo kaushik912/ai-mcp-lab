@@ -1,0 +1,11 @@
+[project]
+name = "a2a-client"
+version = "0.1.0"
+description = "ADK host that discovers the Java A2A agents through their cards"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-adk>=1.0",
+    "a2a-sdk>=0.3.4,<0.4",
+    "litellm",
+    "httpx",
+]

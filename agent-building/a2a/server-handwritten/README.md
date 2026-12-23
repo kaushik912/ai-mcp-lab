@@ -3,6 +3,13 @@
 Minimal **Agent2Agent (A2A)** demo: an LLM-routed orchestrator delegates to
 one of two specialist agents over A2A's JSON-RPC 2.0 / HTTP protocol.
 
+**Python client:** [client-adk](../client-adk/README.md)
+is a Google ADK host that discovers these agents through their cards and calls
+them directly.
+
+**Framework version:** [server-spring-ai](../server-spring-ai/README.md) serves the
+same agents using Spring AI A2A.
+
 ## Architecture
 
 ```

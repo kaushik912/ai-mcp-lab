@@ -18,7 +18,7 @@ Each project isolates **one idea** in a small, readable codebase. Learn a concep
 | Chunking, modular RAG, query rewriting, reranking, chat memory, streaming | [spring-ai-advanced-rag](java/spring-ai-advanced-rag/) |
 | The smallest complete agent: memory, RAG and an MCP tool in about 110 lines | [research-agent](java/research-agent/) ([concept.md](java/research-agent/concept.md)) |
 | Building and consuming MCP servers | [mcp-quote-server](java/mcp-quote-server/), [mcp-quote-client](java/mcp-quote-client/), [research-agent-news-tool](java/research-agent-news-tool/), [spring-ai-mcp-demo](java/spring-ai-mcp-demo/) |
-| Agent-to-agent delegation over A2A | [a2a-hello-world](java/a2a-hello-world/) |
+| Agent-to-agent delegation over A2A, and local sub-agents | [agent-building](agent-building/) |
 | Provider failover with a circuit breaker | [resilience-llm-failover](java/resilience-llm-failover/) |
 | Everything together in a realistic, secure assistant | [ecommerce-ai-assistant](java/ecommerce-ai-assistant/) ([concept.md](java/ecommerce-ai-assistant/concept.md)) |
 
@@ -62,8 +62,8 @@ About 110 lines wire a `ChatClient` with a memory advisor, a RAG advisor and too
 ### MCP trio: mcp-quote-server, mcp-quote-client, spring-ai-mcp-demo
 A minimal MCP server and an LLM-driven client ("MCP is USB for tools": the model chooses tools from their descriptions), plus a multi-service system with person and account services and a client.
 
-### a2a-hello-world: agents that delegate
-An LLM-routed orchestrator hands work to specialist agents over A2A's JSON-RPC protocol.
+### agent-building: agents that delegate
+Joke and quote agents served three ways over A2A (protocol written by hand, Spring AI, Google ADK), a Python ADK client that discovers them through their cards, and the same demo with local Java ADK sub-agents.
 
 ### resilience-llm-failover: staying up
 Chat routed to Gemini by default, with automatic failover to OpenRouter through a Resilience4j circuit breaker.
@@ -93,7 +93,7 @@ A storefront concierge that handles returns, exchange vouchers, order tracking a
 | LLM-as-judge | spring-ai-basics |
 | Server-side identity and owner-scoped data | ecommerce |
 | Idempotent writes | ecommerce |
-| A2A | a2a-hello-world |
+| A2A | agent-building |
 | Circuit breaker and failover | resilience-llm-failover |
 
 ---
